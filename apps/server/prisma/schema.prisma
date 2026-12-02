@@ -1,0 +1,792 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model GameSession {
+  id        String   @id
+  phase     String
+  aiMode    String
+  seed      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  districts         District[]
+  governments       Government[]
+  banks             Bank[]
+  jobPostings       JobPosting[]
+  employments       Employment[]
+  properties        Property[]
+  leases            Lease[]
+  bankAccounts      BankAccount[]
+  loans             Loan[]
+  companyFinancials CompanyFinancial[]
+  corporateResults  CorporateResult[]
+  stockListings     StockListing[]
+  portfolios        Portfolio[]
+  stockTrades       StockTrade[]
+  stockPrices       StockPriceSnapshot[]
+  cityTickRuns      CityTickRun[]
+  rankingSnapshots  RankingSnapshot[]
+
+  @@index([createdAt])
+}
+
+model Player {
+  id          String   @id
+  sessionId   String   @unique
+  nickname    String
+  dream       String
+  careerJson  String
+  cash        Int
+  energy      Int
+  reputation  Int
+  currentGoal String
+  companyId   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  employmentRecords Employment[]   @relation("PlayerEmployment")
+  ownedProperties   Property[]     @relation("PlayerPropertyOwner")
+  leases            Lease[]        @relation("PlayerLeaseTenant")
+  bankAccounts      BankAccount[]  @relation("PlayerBankAccountHolder")
+  loans             Loan[]         @relation("PlayerLoanBorrower")
+  portfolios        Portfolio[]    @relation("PlayerPortfolioOwner")
+  rankingEntries    RankingEntry[] @relation("PlayerRankingSubject")
+
+  @@index([companyId])
+}
+
+model Company {
+  id               String   @id
+  ownerId          String   @unique
+  name             String
+  cash             Int
+  assets           Int      @default(0)
+  debt             Int      @default(0)
+  revenue          Int      @default(0)
+  netIncome        Int      @default(0)
+  employeeMood     Int      @default(50)
+  customerMood     Int      @default(50)
+  brandReputation  Int      @default(10)
+  productionLevel  Int      @default(1)
+  researchLevel    Int      @default(1)
+  securityLevel    Int      @default(1)
+  marketShareBasis Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  jobPostings      JobPosting[]
+  employments      Employment[]
+  ownedProperties  Property[]        @relation("CompanyPropertyOwner")
+  leases           Lease[]           @relation("CompanyLeaseTenant")
+  bankAccounts     BankAccount[]     @relation("CompanyBankAccountHolder")
+  loans            Loan[]            @relation("CompanyLoanBorrower")
+  financial        CompanyFinancial?
+  corporateResults CorporateResult[]
+  stockListing     StockListing?
+  portfolios       Portfolio[]       @relation("CompanyPortfolioOwner")
+  rankingEntries   RankingEntry[]    @relation("CompanyRankingSubject")
+}
+
+model NpcAgent {
+  id                String   @id
+  sessionId         String
+  name              String
+  ageGroup          String
+  professionId      String
+  skillsJson        String
+  money             Int
+  debt              Int
+  energy            Int
+  reputation        Int
+  riskTolerance     Float
+  traitsJson        String
+  currentGoal       String
+  longTermGoal      String
+  relationshipsJson String
+  memorySummary     String
+  recentEventsJson  String
+  employerId        String?
+  businessId        String?
+  propertyId        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  employmentRecords Employment[]   @relation("NpcEmployment")
+  ownedProperties   Property[]     @relation("NpcPropertyOwner")
+  leases            Lease[]        @relation("NpcLeaseTenant")
+  bankAccounts      BankAccount[]  @relation("NpcBankAccountHolder")
+  loans             Loan[]         @relation("NpcLoanBorrower")
+  portfolios        Portfolio[]    @relation("NpcPortfolioOwner")
+  rankingEntries    RankingEntry[] @relation("NpcRankingSubject")
+
+  @@unique([sessionId, name])
+  @@index([sessionId, professionId])
+}
+
+model Contract {
+  id                String   @id
+  sessionId         String
+  clientId          String
+  acceptedById      String?
+  title             String
+  summary           String
+  whyItMatters      String
+  professionIdsJson String
+  workModulesJson   String
+  requirementsJson  String
+  reward            Int
+  tax               Int
+  deadlineTicks     Int
+  status            String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([sessionId, status])
+  @@index([clientId])
+}
+
+model Product {
+  id                     String   @id
+  sessionId              String
+  productTypeId          String
+  name                   String
+  creatorId              String
+  companyId              String?
+  contributorsJson       String
+  quality                Int
+  reliability            Int
+  efficiency             Int
+  durability             Int
+  prestige               Int
+  utilityEffectsJson     String
+  materialsJson          String
+  testResultsJson        String
+  ownershipHistoryJson   String
+  maintenanceHistoryJson String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([sessionId, creatorId])
+  @@index([companyId])
+}
+
+model LedgerEntry {
+  id            String   @id
+  sessionId     String
+  transactionId String
+  accountId     String
+  direction     String
+  amount        Int
+  currency      String   @default("CITY_CREDIT")
+  reason        String
+  createdAt     DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([transactionId])
+  @@index([accountId])
+}
+
+model NewsItem {
+  id              String   @id
+  sessionId       String
+  headline        String
+  body            String
+  category        String
+  evidenceIdsJson String
+  createdAt       DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+}
+
+model LifeEvent {
+  id          String   @id
+  playerId    String
+  cityYear    Int
+  title       String
+  description String
+  icon        String
+  createdAt   DateTime @default(now())
+
+  @@index([playerId, createdAt])
+}
+
+model CitySnapshot {
+  id         String   @id
+  sessionId  String   @unique
+  tick       Int
+  socialFund Int
+  stateJson  String
+  updatedAt  DateTime @updatedAt
+}
+
+model IdempotencyRecord {
+  id           String    @id
+  sessionId    String
+  operation    String
+  requestHash  String
+  responseJson String
+  createdAt    DateTime  @default(now())
+  expiresAt    DateTime?
+
+  @@unique([sessionId, id])
+  @@index([expiresAt])
+}
+
+/// A stable city district inside one game session/world. District metrics stay
+/// scalar so deterministic City Tick processors can query and update them.
+model District {
+  id                 String   @id
+  sessionId          String
+  externalKey        String
+  name               String
+  kind               String
+  population         Int      @default(0)
+  jobCount           Int      @default(0)
+  availableHomes     Int      @default(0)
+  averageRent        Int      @default(0)
+  propertyPriceBasis Int      @default(10000)
+  employmentBasis    Int      @default(5000)
+  commercialBasis    Int      @default(5000)
+  transportBasis     Int      @default(5000)
+  safetyBasis        Int      @default(5000)
+  amenityBasis       Int      @default(5000)
+  vacancyBasis       Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  session     GameSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  jobPostings JobPosting[]
+  properties  Property[]
+
+  @@unique([sessionId, externalKey])
+  @@index([sessionId, kind])
+  @@index([sessionId, employmentBasis])
+}
+
+/// Canonical, data-driven profession definition. AI may compose a display title
+/// but every internal job reference must resolve to one of these rows.
+model JobDefinition {
+  id                 String   @id
+  externalKey        String   @unique
+  name               String
+  industryId         String
+  description        String
+  requiredSkillsJson String
+  workModulesJson    String
+  outputProductsJson String
+  outputServicesJson String
+  npcAllowed         Boolean  @default(true)
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  jobPostings JobPosting[]
+  employments Employment[]
+
+  @@index([industryId, active])
+}
+
+model JobPosting {
+  id                 String   @id
+  sessionId          String
+  companyId          String
+  districtId         String?
+  jobDefinitionId    String
+  idempotencyKey     String
+  title              String
+  summary            String
+  status             String   @default("OPEN")
+  openings           Int      @default(1)
+  filledOpenings     Int      @default(0)
+  minWagePerTick     Int
+  maxWagePerTick     Int
+  requiredSkillsJson String
+  createdTick        Int
+  closesAtTick       Int?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  session       GameSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  district      District?     @relation(fields: [districtId], references: [id], onDelete: SetNull)
+  jobDefinition JobDefinition @relation(fields: [jobDefinitionId], references: [id], onDelete: Restrict)
+  employments   Employment[]
+
+  @@unique([sessionId, idempotencyKey])
+  @@index([sessionId, status, createdTick])
+  @@index([companyId, status])
+  @@index([jobDefinitionId, status])
+  @@index([districtId, status])
+}
+
+model Employment {
+  id               String   @id
+  sessionId        String
+  companyId        String
+  jobDefinitionId  String
+  jobPostingId     String?
+  playerId         String?
+  npcId            String?
+  idempotencyKey   String
+  status           String   @default("ACTIVE")
+  wagePerTick      Int
+  payCycleTicks    Int      @default(1)
+  scheduledHours   Int      @default(8)
+  satisfaction     Int      @default(50)
+  performanceBasis Int      @default(10000)
+  startedTick      Int
+  endedTick        Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  session       GameSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobDefinition JobDefinition @relation(fields: [jobDefinitionId], references: [id], onDelete: Restrict)
+  jobPosting    JobPosting?   @relation(fields: [jobPostingId], references: [id], onDelete: SetNull)
+  player        Player?       @relation("PlayerEmployment", fields: [playerId], references: [id], onDelete: Cascade)
+  npc           NpcAgent?     @relation("NpcEmployment", fields: [npcId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, idempotencyKey])
+  @@index([sessionId, status])
+  @@index([companyId, status])
+  @@index([playerId, status])
+  @@index([npcId, status])
+}
+
+model Property {
+  id                String   @id
+  sessionId         String
+  districtId        String
+  externalKey       String
+  name              String
+  propertyType      String
+  status            String   @default("AVAILABLE")
+  ownerPlayerId     String?
+  ownerNpcId        String?
+  ownerCompanyId    String?
+  ownerGovernmentId String?
+  purchasePrice     Int
+  monthlyRent       Int
+  maintenanceCost   Int      @default(0)
+  qualityBasis      Int      @default(5000)
+  capacity          Int      @default(1)
+  occupiedUnits     Int      @default(0)
+  commuteBasis      Int      @default(5000)
+  facilitiesJson    String   @default("[]")
+  createdTick       Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  session         GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  district        District    @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  ownerPlayer     Player?     @relation("PlayerPropertyOwner", fields: [ownerPlayerId], references: [id], onDelete: SetNull)
+  ownerNpc        NpcAgent?   @relation("NpcPropertyOwner", fields: [ownerNpcId], references: [id], onDelete: SetNull)
+  ownerCompany    Company?    @relation("CompanyPropertyOwner", fields: [ownerCompanyId], references: [id], onDelete: SetNull)
+  ownerGovernment Government? @relation("GovernmentPropertyOwner", fields: [ownerGovernmentId], references: [id], onDelete: SetNull)
+  leases          Lease[]
+  collateralLoans Loan[]
+
+  @@unique([sessionId, externalKey])
+  @@index([districtId, status, monthlyRent])
+  @@index([ownerPlayerId])
+  @@index([ownerNpcId])
+  @@index([ownerCompanyId])
+}
+
+model Lease {
+  id              String   @id
+  sessionId       String
+  propertyId      String
+  tenantPlayerId  String?
+  tenantNpcId     String?
+  tenantCompanyId String?
+  idempotencyKey  String
+  status          String   @default("ACTIVE")
+  monthlyRent     Int
+  deposit         Int      @default(0)
+  startTick       Int
+  endTick         Int?
+  nextDueTick     Int
+  arrears         Int      @default(0)
+  protectionMode  Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  session       GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  property      Property    @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  tenantPlayer  Player?     @relation("PlayerLeaseTenant", fields: [tenantPlayerId], references: [id], onDelete: Cascade)
+  tenantNpc     NpcAgent?   @relation("NpcLeaseTenant", fields: [tenantNpcId], references: [id], onDelete: Cascade)
+  tenantCompany Company?    @relation("CompanyLeaseTenant", fields: [tenantCompanyId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, idempotencyKey])
+  @@index([sessionId, status, nextDueTick])
+  @@index([propertyId, status])
+  @@index([tenantPlayerId, status])
+  @@index([tenantNpcId, status])
+}
+
+model Government {
+  id         String   @id
+  sessionId  String
+  name       String
+  status     String   @default("ACTIVE")
+  policyJson String   @default("{}")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  session         GameSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  bankAccounts    BankAccount[] @relation("GovernmentBankAccountHolder")
+  ownedProperties Property[]    @relation("GovernmentPropertyOwner")
+
+  @@unique([sessionId])
+}
+
+model Bank {
+  id                  String   @id
+  sessionId           String
+  externalKey         String
+  name                String
+  status              String   @default("ACTIVE")
+  reserves            Int      @default(0)
+  capital             Int      @default(0)
+  baseRateBasisPoints Int      @default(500)
+  minimumCreditScore  Int      @default(300)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  session  GameSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  accounts BankAccount[]
+  loans    Loan[]
+
+  @@unique([sessionId, externalKey])
+  @@index([sessionId, status])
+}
+
+model BankAccount {
+  id             String   @id
+  sessionId      String
+  bankId         String
+  playerId       String?
+  npcId          String?
+  companyId      String?
+  governmentId   String?
+  idempotencyKey String?
+  holderType     String
+  accountType    String
+  balance        Int      @default(0)
+  currency       String   @default("CITY_CREDIT")
+  creditScore    Int      @default(650)
+  status         String   @default("ACTIVE")
+  openedTick     Int
+  version        Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  session    GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  bank       Bank        @relation(fields: [bankId], references: [id], onDelete: Restrict)
+  player     Player?     @relation("PlayerBankAccountHolder", fields: [playerId], references: [id], onDelete: Cascade)
+  npc        NpcAgent?   @relation("NpcBankAccountHolder", fields: [npcId], references: [id], onDelete: Cascade)
+  company    Company?    @relation("CompanyBankAccountHolder", fields: [companyId], references: [id], onDelete: Cascade)
+  government Government? @relation("GovernmentBankAccountHolder", fields: [governmentId], references: [id], onDelete: Cascade)
+  loans      Loan[]
+  portfolios Portfolio[]
+
+  @@unique([sessionId, idempotencyKey])
+  @@index([sessionId, holderType, status])
+  @@index([playerId])
+  @@index([npcId])
+  @@index([companyId])
+  @@index([governmentId])
+}
+
+model Loan {
+  id                    String   @id
+  sessionId             String
+  bankId                String
+  disbursementAccountId String
+  borrowerPlayerId      String?
+  borrowerNpcId         String?
+  borrowerCompanyId     String?
+  collateralPropertyId  String?
+  idempotencyKey        String
+  loanType              String
+  status                String   @default("ACTIVE")
+  principal             Int
+  outstandingPrincipal  Int
+  interestBasisPoints   Int
+  installmentAmount     Int
+  nextDueTick           Int
+  maturityTick          Int
+  delinquencyStage      Int      @default(0)
+  protectionMode        Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  session             GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  bank                Bank        @relation(fields: [bankId], references: [id], onDelete: Restrict)
+  disbursementAccount BankAccount @relation(fields: [disbursementAccountId], references: [id], onDelete: Restrict)
+  borrowerPlayer      Player?     @relation("PlayerLoanBorrower", fields: [borrowerPlayerId], references: [id], onDelete: Cascade)
+  borrowerNpc         NpcAgent?   @relation("NpcLoanBorrower", fields: [borrowerNpcId], references: [id], onDelete: Cascade)
+  borrowerCompany     Company?    @relation("CompanyLoanBorrower", fields: [borrowerCompanyId], references: [id], onDelete: Cascade)
+  collateralProperty  Property?   @relation(fields: [collateralPropertyId], references: [id], onDelete: SetNull)
+
+  @@unique([sessionId, idempotencyKey])
+  @@index([sessionId, status, nextDueTick])
+  @@index([bankId, status])
+  @@index([borrowerPlayerId, status])
+  @@index([borrowerNpcId, status])
+  @@index([borrowerCompanyId, status])
+}
+
+/// Current financial projection for a company. Immutable period closes live in
+/// CorporateResult and remain the source for stock fundamentals.
+model CompanyFinancial {
+  id               String   @id
+  sessionId        String
+  companyId        String   @unique
+  cash             Int
+  inventoryValue   Int      @default(0)
+  propertyValue    Int      @default(0)
+  receivables      Int      @default(0)
+  liabilities      Int      @default(0)
+  retainedEarnings Int      @default(0)
+  workingCapital   Int      @default(0)
+  version          Int      @default(1)
+  updatedAt        DateTime @updatedAt
+
+  session GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  company Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, updatedAt])
+}
+
+model CorporateResult {
+  id                  String   @id
+  sessionId           String
+  companyId           String
+  tickRunId           String?
+  periodStartTick     Int
+  periodEndTick       Int
+  revenue             Int
+  costOfGoods         Int
+  payroll             Int
+  rent                Int
+  interest            Int
+  tax                 Int
+  netIncome           Int
+  closingCash         Int
+  closingDebt         Int
+  growthBasis         Int      @default(0)
+  marketShareBasis    Int      @default(0)
+  productQualityBasis Int      @default(0)
+  reputationBasis     Int      @default(0)
+  resultHash          String
+  createdAt           DateTime @default(now())
+
+  session             GameSession          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  company             Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  tickRun             CityTickRun?         @relation(fields: [tickRunId], references: [id], onDelete: SetNull)
+  stockPriceSnapshots StockPriceSnapshot[]
+
+  @@unique([companyId, periodEndTick])
+  @@unique([sessionId, resultHash])
+  @@index([sessionId, periodEndTick])
+}
+
+model StockListing {
+  id                String   @id
+  sessionId         String
+  companyId         String   @unique
+  ticker            String
+  status            String   @default("ACTIVE")
+  sharesOutstanding Int
+  publicFloatShares Int
+  lastPrice         Int
+  fundamentalPrice  Int
+  priceFloor        Int
+  priceCeiling      Int
+  listedTick        Int
+  lastClosedTick    Int
+  version           Int      @default(1)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  session        GameSession          @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  company        Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  holdings       StockHolding[]
+  trades         StockTrade[]
+  priceSnapshots StockPriceSnapshot[]
+
+  @@unique([sessionId, ticker])
+  @@index([sessionId, status])
+}
+
+model Portfolio {
+  id            String   @id
+  sessionId     String
+  playerId      String?
+  npcId         String?
+  companyId     String?
+  bankAccountId String?
+  externalKey   String
+  name          String
+  status        String   @default("ACTIVE")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  session     GameSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  player      Player?        @relation("PlayerPortfolioOwner", fields: [playerId], references: [id], onDelete: Cascade)
+  npc         NpcAgent?      @relation("NpcPortfolioOwner", fields: [npcId], references: [id], onDelete: Cascade)
+  company     Company?       @relation("CompanyPortfolioOwner", fields: [companyId], references: [id], onDelete: Cascade)
+  bankAccount BankAccount?   @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+  holdings    StockHolding[]
+  buyTrades   StockTrade[]   @relation("StockTradeBuyer")
+  sellTrades  StockTrade[]   @relation("StockTradeSeller")
+
+  @@unique([sessionId, externalKey])
+  @@index([playerId, status])
+  @@index([npcId, status])
+  @@index([companyId, status])
+}
+
+model StockHolding {
+  id             String   @id
+  portfolioId    String
+  stockListingId String
+  quantity       Int
+  averageCost    Int
+  realizedProfit Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  portfolio    Portfolio    @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  stockListing StockListing @relation(fields: [stockListingId], references: [id], onDelete: Cascade)
+
+  @@unique([portfolioId, stockListingId])
+  @@index([stockListingId, quantity])
+}
+
+model StockTrade {
+  id                String   @id
+  sessionId         String
+  stockListingId    String
+  buyerPortfolioId  String
+  sellerPortfolioId String
+  idempotencyKey    String
+  tickNumber        Int
+  quantity          Int
+  price             Int
+  grossAmount       Int
+  feeAmount         Int      @default(0)
+  buyOrderId        String?
+  sellOrderId       String?
+  createdAt         DateTime @default(now())
+
+  session         GameSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  stockListing    StockListing @relation(fields: [stockListingId], references: [id], onDelete: Restrict)
+  buyerPortfolio  Portfolio    @relation("StockTradeBuyer", fields: [buyerPortfolioId], references: [id], onDelete: Restrict)
+  sellerPortfolio Portfolio    @relation("StockTradeSeller", fields: [sellerPortfolioId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, idempotencyKey])
+  @@index([stockListingId, tickNumber])
+  @@index([buyerPortfolioId, createdAt])
+  @@index([sellerPortfolioId, createdAt])
+}
+
+model StockPriceSnapshot {
+  id                String   @id
+  sessionId         String
+  stockListingId    String
+  tickNumber        Int
+  closePrice        Int
+  fundamentalPrice  Int
+  volume            Int      @default(0)
+  corporateResultId String?
+  evidenceJson      String   @default("[]")
+  createdAt         DateTime @default(now())
+
+  session         GameSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  stockListing    StockListing     @relation(fields: [stockListingId], references: [id], onDelete: Cascade)
+  corporateResult CorporateResult? @relation(fields: [corporateResultId], references: [id], onDelete: SetNull)
+
+  @@unique([stockListingId, tickNumber])
+  @@index([sessionId, tickNumber])
+}
+
+model CityTickRun {
+  id             String    @id
+  sessionId      String
+  tickNumber     Int
+  status         String
+  seed           Int
+  rulesetVersion String
+  inputHash      String
+  resultHash     String?
+  startedAt      DateTime  @default(now())
+  committedAt    DateTime?
+  failureReason  String?
+
+  session          GameSession       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  corporateResults CorporateResult[]
+  rankingSnapshots RankingSnapshot[]
+
+  @@unique([sessionId, tickNumber])
+  @@unique([sessionId, inputHash])
+  @@index([sessionId, status, startedAt])
+}
+
+model RankingSnapshot {
+  id         String   @id
+  sessionId  String
+  tickRunId  String?
+  tickNumber Int
+  boardType  String
+  inputHash  String
+  createdAt  DateTime @default(now())
+
+  session GameSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tickRun CityTickRun?   @relation(fields: [tickRunId], references: [id], onDelete: SetNull)
+  entries RankingEntry[]
+
+  @@unique([sessionId, tickNumber, boardType])
+  @@unique([sessionId, inputHash])
+  @@index([sessionId, boardType, tickNumber])
+}
+
+model RankingEntry {
+  id                String  @id
+  snapshotId        String
+  subjectKey        String
+  subjectType       String
+  playerId          String?
+  npcId             String?
+  companyId         String?
+  rank              Int
+  totalScore        Int
+  economicPower     Int     @default(0)
+  careerAchievement Int     @default(0)
+  businessImpact    Int     @default(0)
+  innovation        Int     @default(0)
+  cityContribution  Int     @default(0)
+  trustReputation   Int     @default(0)
+  lifeAchievement   Int     @default(0)
+  percentileBasis   Int     @default(0)
+  tierTitle         String
+  evidenceJson      String  @default("[]")
+
+  snapshot RankingSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  player   Player?         @relation("PlayerRankingSubject", fields: [playerId], references: [id], onDelete: Cascade)
+  npc      NpcAgent?       @relation("NpcRankingSubject", fields: [npcId], references: [id], onDelete: Cascade)
+  company  Company?        @relation("CompanyRankingSubject", fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, subjectKey])
+  @@unique([snapshotId, rank])
+  @@index([playerId])
+  @@index([npcId])
+  @@index([companyId])
+}

@@ -1,0 +1,21 @@
+services:
+  second-life:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "4100:4100"
+    environment:
+      NODE_ENV: production
+      PORT: 4100
+      DEMO_MODE: "true"
+      DEMO_SEED: "2026"
+      AI_PROVIDER: mock
+      DATABASE_URL: file:/data/second-life.db
+      WEB_ORIGIN: http://localhost:4100
+    volumes:
+      - second-life-data:/data
+    restart: unless-stopped
+
+volumes:
+  second-life-data:

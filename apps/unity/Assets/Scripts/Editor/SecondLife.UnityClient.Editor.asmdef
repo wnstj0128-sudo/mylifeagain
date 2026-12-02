@@ -1,0 +1,18 @@
+{
+  "name": "SecondLife.UnityClient.Editor",
+  "rootNamespace": "SecondLife.UnityClient.Editor",
+  "references": [
+    "SecondLife.UnityClient"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
